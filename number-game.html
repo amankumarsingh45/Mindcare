@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MindCare - Number Recall</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #eef7ff;
+            margin: 0;
+            padding: 40px;
+            text-align: center;
+            color: #123;
+        }
+
+        .game-page {
+            max-width: 700px;
+            margin: auto;
+        }
+
+        h1 {
+            font-size: 42px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 20px;
+            margin-bottom: 25px;
+        }
+
+        .number-box {
+            background: white;
+            border-radius: 20px;
+            padding: 40px 20px;
+            margin: 25px auto;
+            min-height: 100px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.12);
+        }
+
+        #numberDisplay {
+            font-size: 48px;
+            font-weight: bold;
+            letter-spacing: 8px;
+        }
+
+        input {
+            width: 80%;
+            max-width: 400px;
+            padding: 15px;
+            font-size: 24px;
+            text-align: center;
+            border: 2px solid #2563eb;
+            border-radius: 10px;
+            margin: 15px;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            margin: 10px;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        #message {
+            font-size: 22px;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+
+        .back {
+            background: #64748b;
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="game-page">
+
+        <h1>🔢 Number Recall</h1>
+
+        <p class="subtitle">
+            Remember the number carefully, then enter it.
+        </p>
+
+        <div class="number-box">
+            <div id="numberDisplay">Press Start Game</div>
+        </div>
+
+        <button id="startBtn" onclick="startNumberGame()">
+            ▶ Start Game
+        </button>
+
+        <div id="inputArea" style="display:none;">
+
+            <p>What was the number?</p>
+
+            <input
+                type="text"
+                id="answer"
+                placeholder="Enter number"
+                inputmode="numeric"
+            >
+
+            <br>
+
+            <button onclick="checkAnswer()">
+                ✓ Submit Answer
+            </button>
+
+        </div>
+
+        <div id="message"></div>
+
+        <br>
+
+        <button class="back" onclick="goBack()">
+            ← Back to Games
+        </button>
+
+    </main>
+
+    <script>
+
+        let correctNumber = "";
+
+        function startNumberGame() {
+
+            document.getElementById("message").textContent = "";
+            document.getElementById("inputArea").style.display = "none";
+
+            // Generate a random 4-digit number
+            correctNumber = Math.floor(1000 + Math.random() * 9000).toString();
+
+            const display = document.getElementById("numberDisplay");
+
+            display.textContent = correctNumber;
+
+            // Show number for 3 seconds
+            setTimeout(function() {
+
+                display.textContent = "❓";
+
+                document.getElementById("inputArea").style.display = "block";
+
+                document.getElementById("answer").focus();
+
+            }, 3000);
+        }
+
+
+        function checkAnswer() {
+
+            const answer = document.getElementById("answer").value.trim();
+
+            const message = document.getElementById("message");
+
+            if (answer === correctNumber) {
+
+                message.textContent = "🎉 Excellent! You remembered correctly!";
+
+            } else {
+
+                message.textContent =
+                    "❌ Not quite. The correct number was " + correctNumber;
+
+            }
+        }
+
+
+        function goBack() {
+
+            window.location.href = "index.html";
+
+        }
+
+    </script>
+
+</body>
+</html>

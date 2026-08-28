@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>MindCare - Cognitive Assistance Platform</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header>
+        <div class="logo">
+            🧠 MindCare
+        </div>
+
+        <nav>
+            <a href="#">Home</a>
+            <a href="#">Games</a>
+            <a href="progress.html">Progress</a>
+            <a href="#">Caregiver</a>
+        </nav>
+
+        <div class="profile">
+            👤 Patient
+        </div>
+    </header>
+
+
+    <main>
+
+        <section class="welcome">
+            <h1>Good Morning! 👋</h1>
+
+            <p>
+                Let's exercise your memory today.
+            </p>
+
+            <button onclick="startGame()">
+                Start Today's Exercise
+            </button>
+        </section>
+
+
+        <section class="stats">
+
+            <div class="stat-card">
+                <span>🧠</span>
+                <h3>Memory Score</h3>
+                <strong>78%</strong>
+            </div>
+
+            <div class="stat-card">
+                <span>⚡</span>
+                <h3>Reaction Time</h3>
+                <strong>6.9s</strong>
+            </div>
+
+            <div class="stat-card">
+                <span>🎯</span>
+                <h3>Accuracy</h3>
+                <strong>80%</strong>
+            </div>
+
+        </section>
+
+
+        <section class="games">
+
+            <h2>Cognitive Games</h2>
+
+            <div class="game-container">
+
+                <div class="game-card">
+
+                    <div class="game-icon">
+                        🃏
+                    </div>
+
+                    <h3>Memory Match</h3>
+
+                    <p>
+                        Find matching pairs and improve your memory.
+                    </p>
+
+                    <button onclick="openMemoryGame()">
+                        Play Game
+                    </button>
+
+                </div>
+
+
+                <div class="game-card">
+
+                    <div class="game-icon">
+                        🔲
+                    </div>
+
+                    <h3>Number Recall</h3>
+
+                    <p>
+                        Remember the number and recall it correctly.
+                    </p>
+
+                    <button onclick="openNumberGame()">
+                      Play Game
+                    </button>
+
+                </div>
+
+
+                <div class="game-card">
+
+                    <div class="game-icon">
+                        🔴
+                    </div>
+
+                    <h3>Sequence Memory</h3>
+
+                    <p>
+                        Remember the sequence and repeat it.
+                    </p>
+
+                    <button onclick="openSequenceGame()">
+                        Play Game
+                    </button>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <footer>
+        <p>
+            MindCare © 2026 | Cognitive Assistance Platform
+        </p>
+    </footer>
+
+
+    <script src="script.js"></script>
+
+</body>
+</html>

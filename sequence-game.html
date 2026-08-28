@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>MindCare - Sequence Memory</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        /* Sequence Memory specific styling */
+
+        #sequenceGrid {
+            display: grid;
+            grid-template-columns: repeat(3, 90px);
+            gap: 12px;
+            margin: 25px auto;
+            width: max-content;
+        }
+
+        .sequence-cell {
+            width: 90px;
+            height: 90px;
+            border: 3px solid #2563eb;
+            border-radius: 15px;
+            background: white;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .sequence-cell.active {
+            background: #ef4444;
+            transform: scale(1.08);
+        }
+
+        .sequence-cell.selected {
+            background: #22c55e;
+        }
+
+        .sequence-cell.wrong {
+            background: #ef4444;
+        }
+
+        #message {
+            margin: 15px 0;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        #result {
+            margin-top: 15px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        #level {
+            font-size: 18px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+
+<body>
+
+<main class="game-page">
+
+    <h1>🔴 Sequence Memory</h1>
+
+    <p>
+        Watch the lights carefully and remember their exact order.
+    </p>
+
+    <div id="level">Level: 1</div>
+
+    <div id="message">
+        Press Start Game
+    </div>
+
+    <div id="sequenceGrid"></div>
+
+    <button id="startBtn">▶ Start Game</button>
+
+    <div id="result"></div>
+
+</main>
+
+
+<script>
+
+    // ==========================================
+    // ELEMENTS
+    // ==========================================
+
+    const grid = document.getElementById("sequenceGrid");
+    const message = document.getElementById("message");
+    const startBtn = document.getElementById("startBtn");
+    const result = document.getElementById("result");
+    const levelText = document.getElementById("level");
+
+
+    // ==========================================
+    // GAME VARIABLES
+    // ==========================================
+
+    let sequence = [];
+    let userSequence = [];
+
+    let gameActive = false;
+
+    let level = 1;
+
+    let sequenceLength = 4;
+
+
+    // ==========================================
+    // CREATE GRID
+    // ==========================================
+
+    function createGrid() {
+
+        grid.innerHTML = "";
+
+        for (let i = 0; i < 9; i++) {
+
+            const cell = document.createElement("div");
+
+            cell.className = "sequence-cell";
+
+            cell.dataset.index = i;
+
+            cell.addEventListener("click", function () {
+
+                selectCell(i);
+
+            });
+
+            grid.appendChild(cell);
+        }
+    }
+
+
+    // ==========================================
+    // START GAME
+    // ==========================================
+
+    function startGame() {
+
+        sequence = [];
+
+        userSequence = [];
+
+        gameActive = false;
+
+        result.textContent = "";
+
+        levelText.textContent = "Level: " + level;
+
+        const cells =
+            document.querySelectorAll(".sequence-cell");
+
+
+        // Remove old colours
+
+        cells.forEach(cell => {
+
+            cell.classList.remove("active");
+            cell.classList.remove("selected");
+            cell.classList.remove("wrong");
+
+        });
+
+
+        // ======================================
+        // GENERATE RANDOM SEQUENCE
+        // ======================================
+
+        while (sequence.length < sequenceLength) {
+
+            const random =
+                Math.floor(Math.random() * 9);
+
+            if (!sequence.includes(random)) {
+
+                sequence.push(random);
+
+            }
+        }
+
+
+        message.textContent =
+            "👀 Watch carefully...";
+
+
+        // ======================================
+        // SHOW ONE CELL AT A TIME
+        // ======================================
+
+        sequence.forEach((index, position) => {
+
+            setTimeout(function () {
+
+                cells[index].classList.add("active");
+
+
+                setTimeout(function () {
+
+                    cells[index].classList.remove("active");
+
+                }, 450);
+
+            }, position * 700);
+
+        });
+
+
+        // ======================================
+        // ENABLE PLAYER AFTER SEQUENCE
+        // ======================================
+
+        setTimeout(function () {
+
+            gameActive = true;
+
+            message.textContent =
+                "👉 Now repeat the sequence!";
+
+        }, sequenceLength * 700);
+
+    }
+
+
+    // ==========================================
+    // PLAYER SELECTS CELL
+    // ==========================================
+
+    function selectCell(index) {
+
+        if (!gameActive) {
+
+            return;
+
+        }
+
+
+        const cells =
+            document.querySelectorAll(".sequence-cell");
+
+
+        // ======================================
+        // CHECK IMMEDIATELY
+        // ======================================
+
+        const currentPosition =
+            userSequence.length;
+
+
+        if (index !== sequence[currentPosition]) {
+
+            cells[index].classList.add("wrong");
+
+            gameActive = false;
+
+            message.textContent =
+                "❌ Incorrect!";
+
+            result.textContent =
+                "You pressed the wrong cell.";
+
+            return;
+        }
+
+
+        // Correct selection
+
+        userSequence.push(index);
+
+        cells[index].classList.add("selected");
+
+
+        // ======================================
+        // SEQUENCE COMPLETED
+        // ======================================
+
+        if (userSequence.length === sequence.length) {
+
+            gameActive = false;
+
+            message.textContent =
+                "🎉 Excellent!";
+
+            result.textContent =
+                "Correct sequence!";
+
+
+            // Increase difficulty
+
+            level++;
+
+            sequenceLength++;
+
+
+            // Maximum sequence length
+
+            if (sequenceLength > 8) {
+
+                sequenceLength = 8;
+
+            }
+
+
+            levelText.textContent =
+                "Level: " + level;
+
+
+            // Automatically prepare next level
+
+            setTimeout(function () {
+
+                message.textContent =
+                    "Ready for the next level!";
+
+            }, 1000);
+
+        }
+
+    }
+
+
+    // ==========================================
+    // START BUTTON
+    // ==========================================
+
+    startBtn.addEventListener(
+        "click",
+        startGame
+    );
+
+
+    // ==========================================
+    // INITIALIZE
+    // ==========================================
+
+    createGrid();
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MindCare - Memory Match</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            margin: 0;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .game-container {
+            max-width: 900px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #2c3e50;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+
+        .stat {
+            background: white;
+            padding: 12px 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .difficulty {
+            margin: 20px;
+        }
+
+        button {
+            padding: 10px 18px;
+            margin: 5px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            background: #3498db;
+            color: white;
+            font-size: 16px;
+        }
+
+        button:hover {
+            opacity: 0.85;
+        }
+
+        #gameBoard {
+            display: grid;
+            grid-template-columns: repeat(4, 100px);
+            gap: 15px;
+            justify-content: center;
+            margin: 30px auto;
+        }
+
+        .card {
+            width: 100px;
+            height: 100px;
+            perspective: 600px;
+            cursor: pointer;
+        }
+
+        .card-inner {
+            width: 100%;
+            height: 100%;
+            transition: transform 0.5s;
+            transform-style: preserve-3d;
+            position: relative;
+        }
+
+        .card.flipped .card-inner,
+        .card.matched .card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .card-front,
+        .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+        }
+
+        .card-front {
+            background: #3498db;
+            color: white;
+        }
+
+        .card-back {
+            background: white;
+            transform: rotateY(180deg);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        .matched {
+            cursor: default;
+        }
+
+        #result {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            max-width: 500px;
+            margin: 30px auto;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.15);
+        }
+
+        @media (max-width: 600px) {
+            #gameBoard {
+                grid-template-columns: repeat(3, 80px);
+                gap: 10px;
+            }
+
+            .card {
+                width: 80px;
+                height: 80px;
+            }
+
+            .card-front,
+            .card-back {
+                font-size: 30px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="game-container">
+
+    <h1>🧠 MindCare Memory Match</h1>
+
+    <p>Match all the pairs to complete the game.</p>
+
+    <div class="difficulty">
+        <strong>Difficulty:</strong>
+        <button onclick="setDifficulty('easy')">Easy</button>
+        <button onclick="setDifficulty('medium')">Medium</button>
+        <button onclick="setDifficulty('hard')">Hard</button>
+    </div>
+
+    <div class="stats">
+
+        <div class="stat">
+            ⏱️ Time:
+            <strong id="timer">0s</strong>
+        </div>
+
+        <div class="stat">
+            🎯 Attempts:
+            <strong id="attempts">0</strong>
+        </div>
+
+        <div class="stat">
+            ⭐ Score:
+            <strong id="score">0</strong>
+        </div>
+
+        <div class="stat">
+            🧩 Pairs:
+            <strong id="pairs">0 / 6</strong>
+        </div>
+
+    </div>
+
+    <div id="gameBoard"></div>
+
+    <div id="result" style="display:none;">
+
+        <h2>🎉 Game Completed!</h2>
+
+        <div id="resultText"></div>
+
+        <button onclick="startGame()">🔄 Play Again</button>
+
+    </div>
+
+</div>
+
+
+<script>
+
+    // ==============================
+    // MINDCARE MEMORY MATCH
+    // ==============================
+
+    const allSymbols = [
+        "🍎",
+        "🐱",
+        "🌸",
+        "⭐",
+        "🦋",
+        "👻",
+        "🍀",
+        "🎵",
+        "☀️",
+        "🐶"
+    ];
+
+    let firstCard = null;
+    let secondCard = null;
+
+    let lockBoard = false;
+
+    let attempts = 0;
+    let matchedPairs = 0;
+
+    let seconds = 0;
+    let score = 0;
+
+    let totalPairs = 6;
+
+    let timerInterval = null;
+
+
+    // ==============================
+    // DIFFICULTY
+    // ==============================
+
+    function setDifficulty(level) {
+
+        if (level === "easy") {
+            totalPairs = 6;
+        }
+
+        if (level === "medium") {
+            totalPairs = 8;
+        }
+
+        if (level === "hard") {
+            totalPairs = 10;
+        }
+
+        startGame();
+    }
+
+
+    // ==============================
+    // SHUFFLE
+    // ==============================
+
+    function shuffle(array) {
+
+        return array.sort(() => Math.random() - 0.5);
+
+    }
+
+
+    // ==============================
+    // START GAME
+    // ==============================
+
+    function startGame() {
+
+        clearInterval(timerInterval);
+
+        firstCard = null;
+        secondCard = null;
+
+        lockBoard = false;
+
+        attempts = 0;
+        matchedPairs = 0;
+
+        seconds = 0;
+        score = 0;
+
+
+        document.getElementById("timer").textContent = "0s";
+
+        document.getElementById("attempts").textContent = "0";
+
+        document.getElementById("score").textContent = "0";
+
+        document.getElementById("pairs").textContent =
+            "0 / " + totalPairs;
+
+        document.getElementById("result").style.display = "none";
+
+
+        // Select symbols according to difficulty
+
+        const selectedSymbols =
+            allSymbols.slice(0, totalPairs);
+
+
+        // Create pairs
+
+        const cardValues = shuffle([
+            ...selectedSymbols,
+            ...selectedSymbols
+        ]);
+
+
+        // Get game board
+
+        const board =
+            document.getElementById("gameBoard");
+
+
+        board.innerHTML = "";
+
+
+        // Create cards
+
+        cardValues.forEach((symbol, index) => {
+
+            const card = document.createElement("div");
+
+            card.className = "card";
+
+            card.dataset.symbol = symbol;
+
+
+            card.innerHTML = `
+                <div class="card-inner">
+
+                    <div class="card-front">
+                        ?
+                    </div>
+
+                    <div class="card-back">
+                        ${symbol}
+                    </div>
+
+                </div>
+            `;
+
+
+            card.addEventListener("click", () => {
+
+                flipCard(card);
+
+            });
+
+
+            board.appendChild(card);
+
+        });
+
+
+        // Start timer
+
+        timerInterval = setInterval(() => {
+
+            seconds++;
+
+            document.getElementById("timer").textContent =
+                seconds + "s";
+
+        }, 1000);
+
+    }
+
+
+    // ==============================
+    // FLIP CARD
+    // ==============================
+
+    function flipCard(card) {
+
+        if (lockBoard) return;
+
+        if (card === firstCard) return;
+
+        if (card.classList.contains("matched")) return;
+
+
+        card.classList.add("flipped");
+
+
+        if (!firstCard) {
+
+            firstCard = card;
+
+            return;
+
+        }
+
+
+        secondCard = card;
+
+        attempts++;
+
+        document.getElementById("attempts").textContent =
+            attempts;
+
+
+        checkMatch();
+
+    }
+
+
+    // ==============================
+    // CHECK MATCH
+    // ==============================
+
+    function checkMatch() {
+
+        const isMatch =
+            firstCard.dataset.symbol ===
+            secondCard.dataset.symbol;
+
+
+        if (isMatch) {
+
+            matchedPairs++;
+
+            score += 10;
+
+
+            firstCard.classList.add("matched");
+
+            secondCard.classList.add("matched");
+
+
+            document.getElementById("pairs").textContent =
+                matchedPairs + " / " + totalPairs;
+
+
+            document.getElementById("score").textContent =
+                score;
+
+
+            resetCards();
+
+
+            if (matchedPairs === totalPairs) {
+
+                finishGame();
+
+            }
+
+        } else {
+
+            lockBoard = true;
+
+
+            setTimeout(() => {
+
+                firstCard.classList.remove("flipped");
+
+                secondCard.classList.remove("flipped");
+
+
+                resetCards();
+
+            }, 1000);
+
+        }
+
+    }
+
+
+    // ==============================
+    // RESET CARDS
+    // ==============================
+
+    function resetCards() {
+
+        firstCard = null;
+        secondCard = null;
+
+        lockBoard = false;
+
+    }
+
+
+    // ==============================
+    // FINISH GAME
+    // ==============================
+
+    function finishGame() {
+
+        clearInterval(timerInterval);
+
+
+        let finalAccuracy = 0;
+
+
+        if (attempts > 0) {
+
+            finalAccuracy =
+                Math.round(
+                    (totalPairs / attempts) * 100
+                );
+
+        }
+
+
+        if (finalAccuracy > 100) {
+
+            finalAccuracy = 100;
+
+        }
+      const gamesCompleted =
+    (parseInt(localStorage.getItem("mindcareGamesCompleted")) || 24) + 1;
+
+     localStorage.setItem("mindcareGamesCompleted", gamesCompleted);
+       localStorage.setItem("mindcareLatestResult", JSON.stringify({
+    score: score,
+    accuracy: finalAccuracy,
+    time: seconds,
+    attempts: attempts,
+    date: new Date().toLocaleDateString()
+}));
+
+
+        document.getElementById("resultText").innerHTML =
+
+            `You completed the game in
+            <strong>${seconds} seconds</strong>
+            with <strong>${attempts} attempts</strong>.
+
+            <br><br>
+
+            Memory Accuracy:
+            <strong>${finalAccuracy}%</strong>
+
+            <br><br>
+
+            Cognitive Score:
+            <strong>${score}/100</strong>`;
+
+
+        document.getElementById("result").style.display =
+            "block";
+
+    }
+
+
+    // ==============================
+    // START FIRST GAME
+    // ==============================
+
+    startGame();
+
+</script>
+
+</body>
+</html>
