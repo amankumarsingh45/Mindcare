@@ -168,7 +168,7 @@
 
             const message = document.getElementById("message");
 
-            if (answer === correctNumber) {
+            if (Number(answer) === Number(correctNumber)) {
 
                 message.textContent = "🎉 Excellent! You remembered correctly!";
 
@@ -178,6 +178,48 @@
                     "❌ Not quite. The correct number was " + correctNumber;
 
             }
+           // Save Number Memory game result
+const score = answer === String(correctNumber) ? 100 : 0;
+const accuracy = score;
+
+const result = {
+    game: "Number Memory",
+    score: score,
+    accuracy: accuracy,
+    time: 3
+};
+
+// Save latest result
+localStorage.setItem(
+    "mindcareLatestResult",
+    JSON.stringify(result)
+);
+// Save result to game history
+const history = JSON.parse(
+    localStorage.getItem("mindcareGameHistory") || "[]"
+);
+
+history.push(result);
+
+// Keep only the latest 10 games
+if (history.length > 10) {
+    history.shift();
+}
+
+localStorage.setItem(
+    "mindcareGameHistory",
+    JSON.stringify(history)
+);
+// Increase completed games
+let completedGames =
+    parseInt(localStorage.getItem("mindcareGamesCompleted")) || 0;
+
+completedGames++;
+
+localStorage.setItem(
+    "mindcareGamesCompleted",
+    completedGames
+); 
         }
 
 

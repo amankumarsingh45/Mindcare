@@ -143,7 +143,7 @@
     // ==========================================
     // START GAME
     // ==========================================
-
+     let sequenceStartTime = 0;
     function startGame() {
 
         sequence = [];
@@ -151,6 +151,7 @@
         userSequence = [];
 
         gameActive = false;
+        sequenceStartTime = Date.now();
 
         result.textContent = "";
 
@@ -266,7 +267,29 @@
 
             result.textContent =
                 "You pressed the wrong cell.";
+// Save failed Sequence Memory game
+const sequenceResult = {
+    game: "Sequence Memory",
+    score: 0,
+    accuracy: 0,
+    time: 0
+};
 
+localStorage.setItem(
+    "mindcareLatestResult",
+    JSON.stringify(sequenceResult)
+);
+
+// Count the played game
+let completedGames =
+    parseInt(localStorage.getItem("mindcareGamesCompleted")) || 0;
+
+completedGames++;
+
+localStorage.setItem(
+    "mindcareGamesCompleted",
+    completedGames
+);
             return;
         }
 
@@ -291,7 +314,43 @@
 
             result.textContent =
                 "Correct sequence!";
+// Save Sequence Memory game result
+const sequenceResult = {
+    game: "Sequence Memory",
+    score: 100,
+    accuracy: 100,
+    time: Math.floor((Date.now() - sequenceStartTime) / 1000)
+};
 
+localStorage.setItem(
+    "mindcareLatestResult",
+    JSON.stringify(sequenceResult)
+);
+// Save result to game history
+const history = JSON.parse(
+    localStorage.getItem("mindcareGameHistory") || "[]"
+);
+
+history.push(result);
+
+if (history.length > 10) {
+    history.shift();
+}
+
+localStorage.setItem(
+    "mindcareGameHistory",
+    JSON.stringify(history)
+);
+// Increase completed games
+let completedGames =
+    parseInt(localStorage.getItem("mindcareGamesCompleted")) || 0;
+
+completedGames++;
+
+localStorage.setItem(
+    "mindcareGamesCompleted",
+    completedGames
+);
 
             // Increase difficulty
 

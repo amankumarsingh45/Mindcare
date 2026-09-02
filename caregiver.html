@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MindCare AI Caregiver</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f7fb;
+            color: #1f2937;
+        }
+
+        header {
+            background: #2563eb;
+            color: white;
+            padding: 20px 30px;
+        }
+
+        header h1 {
+            font-size: 28px;
+        }
+
+        header p {
+            margin-top: 5px;
+            opacity: 0.9;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .welcome {
+            background: white;
+            padding: 25px;
+            border-radius: 16px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        .welcome h2 {
+            margin-bottom: 8px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            border-radius: 16px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.07);
+        }
+
+        .card h3 {
+            font-size: 15px;
+            color: #6b7280;
+            margin-bottom: 10px;
+        }
+
+        .value {
+            font-size: 30px;
+            font-weight: bold;
+        }
+
+        .section {
+            background: white;
+            padding: 25px;
+            border-radius: 16px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.07);
+        }
+
+        .section h2 {
+            margin-bottom: 15px;
+        }
+
+        .insight {
+            background: #eff6ff;
+            padding: 18px;
+            border-radius: 12px;
+            line-height: 1.6;
+        }
+
+        .recommendation {
+            margin-top: 15px;
+            padding: 18px;
+            background: #f0fdf4;
+            border-radius: 12px;
+        }
+
+        button {
+            border: none;
+            background: #2563eb;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 15px;
+            margin-top: 15px;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        .chat {
+            height: 280px;
+            overflow-y: auto;
+            background: #f9fafb;
+            border-radius: 12px;
+            padding: 15px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .message {
+            padding: 10px 14px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            max-width: 80%;
+            line-height: 1.5;
+        }
+
+        .ai {
+            background: #dbeafe;
+        }
+
+        .user {
+            background: #e5e7eb;
+            margin-left: auto;
+        }
+
+        .chat-input {
+            display: flex;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 10px;
+            font-size: 15px;
+        }
+
+        .chat-input button {
+            margin-top: 0;
+        }
+
+        @media (max-width: 800px) {
+            .cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 500px) {
+            .cards {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>🧠 MindCare AI Caregiver</h1>
+    <p>Intelligent cognitive assistance and progress monitoring</p>
+</header>
+
+<div class="container">
+
+    <div class="welcome">
+        <h2>👋 Hello, Caregiver</h2>
+        <p>
+            Here is today's cognitive activity summary.
+            The assistant analyzes recent game performance and provides simple recommendations.
+        </p>
+    </div>
+
+    <div class="cards">
+
+        <div class="card">
+            <h3>🧠 Memory Score</h3>
+            <div class="value" id="memoryScore">--%</div>
+        </div>
+
+        <div class="card">
+            <h3>🎯 Accuracy</h3>
+            <div class="value" id="accuracy">--%</div>
+        </div>
+
+        <div class="card">
+            <h3>⚡ Reaction Time</h3>
+            <div class="value" id="reactionTime">--s</div>
+        </div>
+
+        <div class="card">
+            <h3>🎮 Games Completed</h3>
+            <div class="value" id="gamesCompleted">0</div>
+        </div>
+
+    </div>
+
+    <div class="section">
+
+        <h2>🤖 AI Caregiver Insight</h2>
+
+        <div class="insight" id="aiInsight">
+            Analyzing today's cognitive performance...
+        </div>
+
+        <div class="recommendation">
+            <strong>🎮 Recommended Activity</strong>
+            <p id="recommendation">
+                Complete a short memory game session.
+            </p>
+
+            <button onclick="startRecommendedGame()">
+                Start Recommended Game
+            </button>
+        </div>
+
+    </div>
+
+    <div class="section">
+
+        <h2>💬 Caregiver Assistant</h2>
+
+        <div class="chat" id="chat">
+
+            <div class="message ai">
+                🤖 Hello! I'm your MindCare AI assistant.
+                Ask me about today's performance or recommended activities.
+            </div>
+
+        </div>
+
+        <div class="chat-input">
+
+            <input
+                type="text"
+                id="userInput"
+                placeholder="Ask the AI caregiver..."
+                onkeydown="if(event.key==='Enter') sendMessage()"
+            >
+
+            <button onclick="sendMessage()">Send</button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+    // Read existing MindCare data
+    const latest = JSON.parse(
+        localStorage.getItem("mindcareLatestResult") || "null"
+    );
+
+    const gamesCompleted =
+        parseInt(
+            localStorage.getItem("mindcareGamesCompleted")
+        ) || 0;
+
+
+    // Display data
+    document.getElementById("gamesCompleted").textContent =
+        gamesCompleted;
+
+
+    if (latest) {
+
+        document.getElementById("memoryScore").textContent =
+            (latest.score ?? 0) + "%";
+
+        document.getElementById("accuracy").textContent =
+            (latest.accuracy ?? 0) + "%";
+
+        document.getElementById("reactionTime").textContent =
+            (latest.time ?? 0) + "s";
+
+
+        generateInsight(latest.score ?? 0);
+
+    } else {
+
+        document.getElementById("memoryScore").textContent =
+            "--%";
+
+        document.getElementById("accuracy").textContent =
+            "--%";
+
+        document.getElementById("reactionTime").textContent =
+            "--s";
+
+        document.getElementById("aiInsight").textContent =
+            "No game results are available yet. Complete a cognitive game to generate an AI insight.";
+
+    }
+
+
+    // Generate simple AI-style insight
+    function generateInsight(score) {
+
+        const insight =
+            document.getElementById("aiInsight");
+
+        const recommendation =
+            document.getElementById("recommendation");
+
+
+        if (score >= 80) {
+
+            insight.innerHTML =
+                "🟢 <strong>Good performance.</strong><br>" +
+                "The latest cognitive session shows strong performance. " +
+                "Continue with short, regular sessions to maintain engagement.";
+
+            recommendation.textContent =
+                "Try Sequence Memory to challenge working memory.";
+
+        } else if (score >= 50) {
+
+            insight.innerHTML =
+                "🟡 <strong>Moderate performance.</strong><br>" +
+                "The user may benefit from additional short cognitive exercises. " +
+                "Keep sessions relaxed and encouraging.";
+
+            recommendation.textContent =
+                "Try Number Memory for a short memory exercise.";
+
+        } else {
+
+            insight.innerHTML =
+                "🔵 <strong>More practice recommended.</strong><br>" +
+                "Today's score is lower than expected. Consider a short, easy game session and provide encouragement.";
+
+            recommendation.textContent =
+                "Try Memory Match with an easy difficulty.";
+
+        }
+
+    }
+
+
+    // Recommended game
+    function startRecommendedGame() {
+
+        const recommendation =
+            document.getElementById("recommendation").textContent;
+
+        if (recommendation.includes("Sequence")) {
+
+            window.location.href =
+                "sequence-game.html";
+
+        } else if (recommendation.includes("Number")) {
+
+            window.location.href =
+                "number-game.html";
+
+        } else {
+
+            window.location.href =
+                "memory-game.html";
+
+        }
+
+    }
+
+
+    // Simple AI caregiver chat
+   function sendMessage() {
+    const input = document.getElementById("userInput");
+    const chat = document.getElementById("chat");
+    const aiMessage = document.createElement("div");
+
+    const userText = input.value.trim();
+
+    if (!userText) return;
+
+    // Show caregiver's message
+    const userMessage = document.createElement("div");
+    userMessage.textContent = "You: " + userText;
+    chat.appendChild(userMessage);
+
+    const score = latest && latest.score !== undefined
+        ? Number(latest.score)
+        : 0;
+
+    const accuracy = latest && latest.accuracy !== undefined
+        ? Number(latest.accuracy)
+        : 0;
+
+    const game = latest && latest.game
+        ? latest.game
+        : "cognitive game";
+
+    let response = "";
+
+    // Performance-based AI response
+    if (
+        userText.toLowerCase().includes("performance") ||
+        userText.toLowerCase().includes("score") ||
+        userText.toLowerCase().includes("how")
+    ) {
+        if (score >= 90 && accuracy >= 90) {
+            response =
+                "🟢 Excellent performance. The patient is performing very well in " +
+                game +
+                ". Continue with short and regular cognitive sessions.";
+        } 
+        else if (score >= 70 && accuracy >= 70) {
+            response =
+                "🟡 Moderate performance. The patient is showing reasonable progress. " +
+                "Regular practice with short sessions may help improve memory and accuracy.";
+        } 
+        else {
+            response =
+                "🔴 The latest performance needs attention. Consider shorter and simpler " +
+                "sessions and encourage the patient without creating pressure.";
+        }
+    }
+
+    // Game recommendation
+    else if (
+        userText.toLowerCase().includes("recommend") ||
+        userText.toLowerCase().includes("game") ||
+        userText.toLowerCase().includes("activity")
+    ) {
+        if (accuracy < 70) {
+            response =
+                "🎮 I recommend Number Memory. Start with an easier level and gradually " +
+                "increase difficulty as the patient becomes comfortable.";
+        } 
+        else if (score < 80) {
+            response =
+                "🎮 I recommend Sequence Memory to gently challenge working memory.";
+        } 
+        else {
+            response =
+                "🎮 The patient is doing well. Try Sequence Memory or Memory Match " +
+                "to maintain cognitive engagement.";
+        }
+    }
+
+    // Help / greeting
+    else if (
+        userText.toLowerCase().includes("hello") ||
+        userText.toLowerCase().includes("hi") ||
+        userText.toLowerCase().includes("help")
+    ) {
+        response =
+            "👋 Hello! I'm your MindCare AI Caregiver. I can help you understand " +
+            "the patient's game performance and suggest suitable cognitive activities.";
+    }
+
+    // General response
+    else {
+        response =
+            "🤖 Based on the latest session, the patient scored " +
+            score +
+            "% with " +
+            accuracy +
+            "% accuracy in " +
+            game +
+            ". I recommend continuing short, regular cognitive sessions.";
+    }
+
+    aiMessage.textContent = "🤖 AI Caregiver: " + response;
+
+    setTimeout(() => {
+        chat.appendChild(aiMessage);
+        chat.scrollTop = chat.scrollHeight;
+    }, 400);
+
+    input.value = "";
+}
+
+</script>
+
+</body>
+</html>

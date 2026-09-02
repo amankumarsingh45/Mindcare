@@ -120,7 +120,12 @@
 
             padding: 20px;
         }
-
+          .chart > div {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+}
         .bar {
             width: 45px;
             background: #2563eb;
@@ -388,39 +393,9 @@
 
             </thead>
 
-            <tbody>
+            <tbody id="recentSessions"></tbody>
 
-                <tr>
-                    <td>Today</td>
-                    <td>Memory Match</td>
-                    <td>84</td>
-                    <td class="good">88%</td>
-                    <td>34s</td>
-                </tr>
-
-                <tr>
-                    <td>Yesterday</td>
-                    <td>Memory Match</td>
-                    <td>78</td>
-                    <td class="good">82%</td>
-                    <td>39s</td>
-                </tr>
-
-                <tr>
-                    <td>Aug 25</td>
-                    <td>Memory Match</td>
-                    <td>70</td>
-                    <td class="good">75%</td>
-                    <td>45s</td>
-                </tr>
-
-                <tr>
-                    <td>Aug 24</td>
-                    <td>Memory Match</td>
-                    <td>65</td>
-                    <td>70%</td>
-                    <td>52s</td>
-                </tr>
+               
 
             </tbody>
 
@@ -445,7 +420,7 @@ document.addEventListener("DOMContentLoaded", function () {
     );
 
     // Get total games completed
-    const gamesCompleted =
+    let gamesCompleted =
         parseInt(localStorage.getItem("mindcareGamesCompleted")) || 0;
 
     if (latestResult) {
@@ -463,11 +438,30 @@ document.addEventListener("DOMContentLoaded", function () {
             latestResult.time + "s";
     }
 
-    // Games Completed
-    document.getElementById("gamesCompleted").textContent =
-        gamesCompleted;
+   // Games Completed
+if (latestResult) {
+    const lastCounted = localStorage.getItem("mindcareLastCountedResult");
+    const currentResult = JSON.stringify(latestResult);
 
+    if (currentResult !== lastCounted) {
+        gamesCompleted++;
+
+        localStorage.setItem(
+            "mindcareGamesCompleted",
+            gamesCompleted
+        );
+
+        localStorage.setItem(
+            "mindcareLastCountedResult",
+            currentResult
+        );
+    }
+}
+
+document.getElementById("gamesCompleted").textContent =
+    gamesCompleted;
 });
+
 // Update today's graph value
 const latest = JSON.parse(
     localStorage.getItem("mindcareLatestResult") || "null"
@@ -487,6 +481,28 @@ if (latest) {
         }
     }
 }
+// Update Recent Sessions with latest game result
+const recentSessions = document.getElementById("recentSessions");
+
+if (recentSessions && latest) {
+    const score = Math.max(0, Math.min(100, Number(latest.score) || 0));
+    const accuracy = latest.accuracy ? latest.accuracy : "—";
+    const time = latest.time ? latest.time + "s" : "—";
+    const game = latest.game || "Memory Match";
+
+    const todayRow = document.createElement("tr");
+
+    todayRow.innerHTML = `
+        <td>Today</td>
+        <td>${game}</td>
+        <td>${score}</td>
+        <td class="good">${accuracy}%</td>
+        <td>${time}</td>
+    `;
+
+    recentSessions.insertBefore(todayRow, recentSessions.firstChild);
+}
+
 </script>
 </body>
 </html>
